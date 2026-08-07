@@ -1,0 +1,258 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import JSZip from 'jszip'
+import { saveAs } from 'file-saver'
+import { Button } from '@/components/ui/button'
+import { Download, Loader2, Images } from 'lucide-react'
+import PageCard from '@/components/PageCard'
+import ControlPanel from '@/sections/ControlPanel'
+import { parseNames, paginate } from '@/lib/names'
+import { renderPageToBlob } from '@/lib/canvasRender'
+import { DEFAULT_SETTINGS, PAGE_SIZES } from '@/types'
+import type { BgImage, PageData, Settings } from '@/types'
+
+export default function Home() {
+  const [rawText, setRawText] = useState('')
+  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS)
+  const [backgrounds, setBackgrounds] = useState<BgImage[]>([])
+  const [exporting, setExporting] = useState(false)
+  const [progress, setProgress] = useState('')
+
+  const names = useMemo(() => parseNames(rawText), [rawText])
+  const pages = useMemo<PageData[]>(
+    () => (names.length ? paginate(names, settings.perPage) : []),
+    [names, settings.perPage],
+  )
+  const totalContentPages = Math.max(0, pages.length - 1)
+
+  // 背景分配：封面取第一张勾选「封面」的图；正文在勾选「正文」的图中逐页循环
+  // 用 useMemo 保证引用稳定且随 backgrounds 更新（否则 useCallback 闭包会拿到旧值）
+  const coverBg = useMemo(() => backgrounds.find((b) => b.useCover)?.dataUrl, [backgrounds])
+  const contentBgs = useMemo(
+    () => backgrounds.filter((b) => b.useContent).map((b) => b.dataUrl),
+    [backgrounds],
+  )
+  const bgFor = useCallback(
+    (p: PageData) =>
+      p.kind === 'cover'
+        ? coverBg
+        : contentBgs.length
+          ? contentBgs[(p.index - 1) % contentBgs.length]
+          : undefined,
+    [coverBg, contentBgs],
+  )
+
+  const { w, h } = PAGE_SIZES[settings.ratio]
+
+  // Canvas 直接绘制导出：与预览同一套排版参数，绕开 Safari DOM 截图丢背景图的问题
+  const renderOne = useCallback(
+    async (i: number): Promise<Blob | null> => {
+      const page = pages[i]
+      if (!page) return null
+      return await renderPageToBlob({
+        page,
+        settings,
+        bgUrl: bgFor(page),
+        totalContentPages,
+      })
+    },
+    [pages, settings, bgFor, totalContentPages],
+  )
+
+  const fileName = (i: number) => {
+    const p = pages[i]
+    const label = p.kind === 'cover' ? '封面' : `正文第${p.index}页`
+    return `${String(i + 1).padStart(2, '0')}_${label}.png`
+  }
+
+  const downloadOne = async (i: number) => {
+    const blob = await renderOne(i)
+    if (blob) saveAs(blob, fileName(i))
+  }
+
+  const exportZip = async () => {
+    if (!pages.length || exporting) return
+    setExporting(true)
+    try {
+      const zip = new JSZip()
+      let ok = 0
+      for (let i = 0; i < pages.length; i++) {
+        setProgress(`正在生成 ${i + 1} / ${pages.length} 页…`)
+        try {
+          const blob = await renderOne(i)
+          if (blob) {
+            zip.file(fileName(i), blob)
+            ok++
+          }
+        } catch (e) {
+          console.error(`第 ${i + 1} 页渲染失败`, e)
+        }
+      }
+      if (ok === 0) throw new Error('所有页面渲染失败')
+      setProgress('正在打包…')
+      const content = await zip.generateAsync({ type: 'blob' })
+      const stamp = new Date()
+        .toISOString()
+        .slice(0, 16)
+        .replace(/[-:T]/g, '')
+      saveAs(content, `${settings.headerTitle || '小红书图文'}_${stamp}.zip`)
+      setProgress(
+        ok === pages.length
+          ? `已导出 ${ok} 张图片 ✓`
+          : `已导出 ${ok} / ${pages.length} 张，部分页面失败可重试`,
+      )
+    } catch (e) {
+      console.error(e)
+      setProgress('导出失败，请重试')
+    } finally {
+      setExporting(false)
+      setTimeout(() => setProgress(''), 4000)
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-muted/40">
+      {/* 顶栏 */}
+      <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
+        <div className="mx-auto flex max-w-[1400px] items-center justify-between px-4 py-3">
+          <div className="flex items-center gap-2">
+            <Images className="h-5 w-5 text-primary" />
+            <h1 className="text-base font-semibold">小红书图文排版生成器</h1>
+            <span className="hidden text-xs text-muted-foreground sm:inline">
+              粘贴文字 → 自动分页 → 一键导出整套图片
+            </span>
+          </div>
+          <div className="flex items-center gap-3">
+            {progress && (
+              <span className="text-xs text-muted-foreground">{progress}</span>
+            )}
+            <Button onClick={exportZip} disabled={!pages.length || exporting}>
+              {exporting ? (
+                <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+              ) : (
+                <Download className="mr-1.5 h-4 w-4" />
+              )}
+              导出全部（ZIP）
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto flex max-w-[1400px] gap-6 px-4 py-6">
+        {/* 左侧控制面板 */}
+        <aside className="w-[340px] shrink-0 rounded-xl border bg-background p-4">
+          <ControlPanel
+            rawText={rawText}
+            onRawText={setRawText}
+            nameCount={names.length}
+            settings={settings}
+            onSettings={setSettings}
+            backgrounds={backgrounds}
+            onBackgrounds={setBackgrounds}
+          />
+        </aside>
+
+        {/* 右侧预览 */}
+        <section className="min-w-0 flex-1">
+          {pages.length === 0 ? (
+            <div className="flex h-[60vh] flex-col items-center justify-center rounded-xl border border-dashed text-muted-foreground">
+              <Images className="mb-3 h-10 w-10 opacity-40" />
+              <p className="text-sm">在左侧粘贴名字，这里会实时生成封面 + 正文分页预览</p>
+            </div>
+          ) : (
+            <>
+              <p className="mb-3 text-xs text-muted-foreground">
+                共 {pages.length} 页：1 页封面 + {totalContentPages} 页正文 · 导出尺寸{' '}
+                {w}×{h}px
+              </p>
+              <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 2xl:grid-cols-4">
+                {pages.map((p, i) => (
+                  <PageThumb
+                    key={`${p.kind}-${p.index}`}
+                    page={p}
+                    settings={settings}
+                    bgUrl={bgFor(p)}
+                    totalContentPages={totalContentPages}
+                    designW={w}
+                    designH={h}
+                    label={p.kind === 'cover' ? '封面' : `第 ${p.index} 页`}
+                    onDownload={() => downloadOne(i)}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+        </section>
+      </main>
+    </div>
+  )
+}
+
+/* 缩略预览：内部按设计尺寸渲染，外层等比缩放 */
+function PageThumb({
+  page,
+  settings,
+  bgUrl,
+  totalContentPages,
+  designW,
+  designH,
+  label,
+  onDownload,
+}: {
+  page: PageData
+  settings: Settings
+  bgUrl?: string
+  totalContentPages: number
+  designW: number
+  designH: number
+  label: string
+  onDownload: () => void
+}) {
+  const boxRef = useRef<HTMLDivElement>(null)
+  const [boxW, setBoxW] = useState(0)
+
+  useEffect(() => {
+    if (!boxRef.current) return
+    const ro = new ResizeObserver((es) => setBoxW(es[0].contentRect.width))
+    ro.observe(boxRef.current)
+    return () => ro.disconnect()
+  }, [])
+
+  const scale = boxW ? boxW / designW : 0
+
+  return (
+    <div className="group">
+      <div
+        ref={boxRef}
+        className="relative w-full overflow-hidden rounded-lg border bg-white shadow-sm"
+        style={{ width: '100%', height: boxW ? designH * scale : undefined, aspectRatio: `${designW}/${designH}` }}
+      >
+        {scale > 0 && (
+          <div
+            style={{
+              transform: `scale(${scale})`,
+              transformOrigin: 'top left',
+              width: designW,
+              height: designH,
+            }}
+          >
+            <PageCard
+              page={page}
+              settings={settings}
+              bgUrl={bgUrl}
+              totalContentPages={totalContentPages}
+            />
+          </div>
+        )}
+      </div>
+      <div className="mt-1.5 flex items-center justify-between">
+        <span className="text-xs text-muted-foreground">{label}</span>
+        <button
+          onClick={onDownload}
+          className="text-xs text-primary opacity-0 transition-opacity hover:underline group-hover:opacity-100"
+        >
+          下载此页
+        </button>
+      </div>
+    </div>
+  )
+}

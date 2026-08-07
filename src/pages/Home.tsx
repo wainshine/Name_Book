@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import JSZip from 'jszip'
 import { saveAs } from 'file-saver'
 import { Button } from '@/components/ui/button'
 import { Download, Loader2, Images } from 'lucide-react'
-import PageCard from '@/components/PageCard'
 import ControlPanel from '@/sections/ControlPanel'
 import { parseNames, paginate } from '@/lib/names'
 import { renderPageToBlob } from '@/lib/canvasRender'
@@ -187,7 +186,7 @@ export default function Home() {
   )
 }
 
-/* 缩略预览：内部按设计尺寸渲染，外层等比缩放 */
+/* 缩略预览：与导出共用同一个 Canvas 渲染函数（低分辨率），保证所见即所得 */
 function PageThumb({
   page,
   settings,
@@ -207,40 +206,45 @@ function PageThumb({
   label: string
   onDownload: () => void
 }) {
-  const boxRef = useRef<HTMLDivElement>(null)
-  const [boxW, setBoxW] = useState(0)
+  const [src, setSrc] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!boxRef.current) return
-    const ro = new ResizeObserver((es) => setBoxW(es[0].contentRect.width))
-    ro.observe(boxRef.current)
-    return () => ro.disconnect()
-  }, [])
-
-  const scale = boxW ? boxW / designW : 0
+    let stale = false
+    let objUrl: string | undefined
+    const timer = setTimeout(async () => {
+      try {
+        const blob = await renderPageToBlob({
+          page,
+          settings,
+          bgUrl,
+          totalContentPages,
+          resolution: 0.4,
+        })
+        if (stale) return
+        objUrl = URL.createObjectURL(blob)
+        setSrc(objUrl)
+      } catch (e) {
+        console.error('预览渲染失败', e)
+      }
+    }, 250)
+    return () => {
+      stale = true
+      clearTimeout(timer)
+      if (objUrl) URL.revokeObjectURL(objUrl)
+    }
+  }, [page, settings, bgUrl, totalContentPages])
 
   return (
     <div className="group">
       <div
-        ref={boxRef}
         className="relative w-full overflow-hidden rounded-lg border bg-white shadow-sm"
-        style={{ width: '100%', height: boxW ? designH * scale : undefined, aspectRatio: `${designW}/${designH}` }}
+        style={{ aspectRatio: `${designW}/${designH}` }}
       >
-        {scale > 0 && (
-          <div
-            style={{
-              transform: `scale(${scale})`,
-              transformOrigin: 'top left',
-              width: designW,
-              height: designH,
-            }}
-          >
-            <PageCard
-              page={page}
-              settings={settings}
-              bgUrl={bgUrl}
-              totalContentPages={totalContentPages}
-            />
+        {src ? (
+          <img src={src} alt={label} className="h-full w-full object-cover" />
+        ) : (
+          <div className="flex h-full items-center justify-center">
+            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground/50" />
           </div>
         )}
       </div>

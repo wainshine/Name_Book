@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import type { Dispatch, SetStateAction } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -16,7 +17,7 @@ interface Props {
   settings: Settings
   onSettings: (s: Settings) => void
   backgrounds: BgImage[]
-  onBackgrounds: (b: BgImage[]) => void
+  onBackgrounds: Dispatch<SetStateAction<BgImage[]>>
 }
 
 const THEMES: { id: ThemeId; name: string; desc: string }[] = [
@@ -35,37 +36,37 @@ export default function ControlPanel({
   onBackgrounds,
 }: Props) {
   const fileRef = useRef<HTMLInputElement>(null)
-  // 用 ref 避免多文件异步读取时丢图
-  const backgroundsRef = useRef(backgrounds)
-  backgroundsRef.current = backgrounds
-  const onBackgroundsRef = useRef(onBackgrounds)
-  onBackgroundsRef.current = onBackgrounds
   const set = (patch: Partial<Settings>) => onSettings({ ...settings, ...patch })
 
   const addImages = (files: FileList | null) => {
     if (!files) return
-    const picked = Array.from(files).slice(0, 3 - backgrounds.length)
-    Promise.all(
-      picked.map(
-        (f) =>
-          new Promise<string>((resolve, reject) => {
-            const reader = new FileReader()
-            reader.onload = () => resolve(String(reader.result))
-            reader.onerror = reject
-            reader.readAsDataURL(f)
-          }),
-      ),
-    ).then((urls) => {
-      const cur = backgroundsRef.current
-      const hasCover = cur.some((b) => b.useCover)
-      const added: BgImage[] = urls.map((dataUrl, i) => ({
-        id: `${Date.now()}-${i}-${Math.random().toString(36).slice(2, 7)}`,
-        dataUrl,
-        name: picked[i].name,
-        useCover: !hasCover && i === 0,
-        useContent: true,
-      }))
-      onBackgroundsRef.current([...cur, ...added])
+    const picked = Array.from(files)
+      .filter((f) => {
+        if (!f.type.startsWith('image/')) {
+          alert(`「${f.name}」不是图片文件，已跳过`)
+          return false
+        }
+        if (f.size > 20 * 1024 * 1024) {
+          alert(`「${f.name}」超过 20MB，已跳过`)
+          return false
+        }
+        return true
+      })
+      .slice(0, 3 - backgrounds.length)
+    if (!picked.length) return
+    Promise.all(picked.map(readImageFile)).then((urls) => {
+      // 函数式更新：避免多文件异步读取时闭包拿到旧 backgrounds
+      onBackgrounds((cur) => {
+        const hasCover = cur.some((b) => b.useCover)
+        const added: BgImage[] = urls.map((dataUrl, i) => ({
+          id: `${Date.now()}-${i}-${Math.random().toString(36).slice(2, 7)}`,
+          dataUrl,
+          name: picked[i].name,
+          useCover: !hasCover && i === 0,
+          useContent: true,
+        }))
+        return [...cur, ...added]
+      })
     })
   }
 
@@ -320,4 +321,34 @@ export default function ControlPanel({
       </section>
     </div>
   )
+}
+
+/** 读取图片文件为 dataURL；超过 2160px 的先等比压缩，避免内存占用过大 */
+const MAX_DIM = 2160
+
+function readImageFile(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onerror = reject
+    reader.onload = () => {
+      const dataUrl = String(reader.result)
+      const img = new Image()
+      img.onload = () => {
+        const maxSide = Math.max(img.width, img.height)
+        if (maxSide <= MAX_DIM) {
+          resolve(dataUrl)
+          return
+        }
+        const r = MAX_DIM / maxSide
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.round(img.width * r)
+        canvas.height = Math.round(img.height * r)
+        canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height)
+        resolve(canvas.toDataURL('image/jpeg', 0.88))
+      }
+      img.onerror = reject
+      img.src = dataUrl
+    }
+    reader.readAsDataURL(file)
+  })
 }

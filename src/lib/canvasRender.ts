@@ -144,6 +144,8 @@ export interface RenderArgs {
   settings: Settings
   bgUrl?: string
   totalContentPages: number
+  /** 输出分辨率系数：预览用 <1，导出用 1（默认） */
+  resolution?: number
 }
 
 /** 渲染单页到 Canvas，返回 PNG Blob */
@@ -152,15 +154,17 @@ export async function renderPageToBlob({
   settings,
   bgUrl,
   totalContentPages,
+  resolution = 1,
 }: RenderArgs): Promise<Blob> {
   const { w, h } = PAGE_SIZES[settings.ratio]
   const t = THEMES[settings.theme]
   const scale = w / 1080
 
   const canvas = document.createElement('canvas')
-  canvas.width = w
-  canvas.height = h
+  canvas.width = Math.round(w * resolution)
+  canvas.height = Math.round(h * resolution)
   const ctx = canvas.getContext('2d')!
+  ctx.scale(resolution, resolution)
 
   // 背景
   if (bgUrl) {

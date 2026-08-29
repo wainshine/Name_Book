@@ -7,13 +7,15 @@ import { Textarea } from '@/components/ui/textarea'
 import { Slider } from '@/components/ui/slider'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ImagePlus, Trash2 } from 'lucide-react'
-import type { BgImage, Settings, ThemeId } from '@/types'
-import { SAMPLE_NAMES } from '@/types'
+import type { BgImage, Mode, Settings, ThemeId } from '@/types'
+import { SAMPLE_NAMES, SAMPLE_CARDS } from '@/types'
 
 interface Props {
+  mode: Mode
+  onMode: (m: Mode) => void
   rawText: string
   onRawText: (v: string) => void
-  nameCount: number
+  itemCount: number
   settings: Settings
   onSettings: (s: Settings) => void
   backgrounds: BgImage[]
@@ -27,9 +29,11 @@ const THEMES: { id: ThemeId; name: string; desc: string }[] = [
 ]
 
 export default function ControlPanel({
+  mode,
+  onMode,
   rawText,
   onRawText,
-  nameCount,
+  itemCount,
   settings,
   onSettings,
   backgrounds,
@@ -86,21 +90,53 @@ export default function ControlPanel({
 
   return (
     <div className="space-y-6">
+      {/* 模式切换 */}
+      <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
+        {(
+          [
+            { id: 'list', label: '名单模式' },
+            { id: 'card', label: '单名卡模式' },
+          ] as const
+        ).map((m) => (
+          <button
+            key={m.id}
+            onClick={() => onMode(m.id)}
+            className={`rounded-md py-1.5 text-xs font-medium transition-colors ${
+              mode === m.id
+                ? 'bg-background shadow-sm'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            {m.label}
+          </button>
+        ))}
+      </div>
+
       {/* 1. 粘贴文字 */}
       <section className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label className="text-sm font-semibold">① 粘贴名字（自动分页）</Label>
-          <span className="text-xs text-muted-foreground">已识别 {nameCount} 个</span>
+          <Label className="text-sm font-semibold">
+            {mode === 'list' ? '① 粘贴名字（自动分页）' : '① 粘贴名字 + 寓意（每行一条）'}
+          </Label>
+          <span className="text-xs text-muted-foreground">已识别 {itemCount} 个</span>
         </div>
         <Textarea
           value={rawText}
           onChange={(e) => onRawText(e.target.value)}
-          placeholder={'直接粘贴，支持换行 / 空格 / 逗号 / 顿号分隔\n例如：李嘉轩 李思锐 李铭轩……'}
+          placeholder={
+            mode === 'list'
+              ? '直接粘贴，支持换行 / 空格 / 逗号 / 顿号分隔\n例如：李嘉轩 李思锐 李铭轩……'
+              : '每行一个：名字 + 空格 + 寓意\n例如：李沐阳 如沐春阳，前程似锦'
+          }
           className="h-40 resize-none text-sm"
         />
         {!rawText && (
-          <Button variant="outline" size="sm" onClick={() => onRawText(SAMPLE_NAMES)}>
-            填入示例名单看看效果
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onRawText(mode === 'list' ? SAMPLE_NAMES : SAMPLE_CARDS)}
+          >
+            填入示例看看效果
           </Button>
         )}
       </section>
@@ -160,24 +196,53 @@ export default function ControlPanel({
       {/* 3. 版式 */}
       <section className="space-y-3">
         <Label className="text-sm font-semibold">③ 版式</Label>
-        <div className="space-y-1">
-          <Label className="text-xs text-muted-foreground">每页名字数</Label>
-          <div className="flex gap-1.5">
-            {[12, 16, 20, 24, 28].map((n) => (
-              <button
-                key={n}
-                onClick={() => set({ perPage: n })}
-                className={`flex-1 rounded-md border py-1.5 text-xs transition-colors ${
-                  settings.perPage === n
-                    ? 'border-primary bg-primary/5 font-medium'
-                    : 'border-border hover:border-primary/40'
-                }`}
-              >
-                {n}
-              </button>
-            ))}
+        {mode === 'list' ? (
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground">每页名字数</Label>
+            <div className="flex gap-1.5">
+              {[12, 16, 20, 24, 28].map((n) => (
+                <button
+                  key={n}
+                  onClick={() => set({ perPage: n })}
+                  className={`flex-1 rounded-md border py-1.5 text-xs transition-colors ${
+                    settings.perPage === n
+                      ? 'border-primary bg-primary/5 font-medium'
+                      : 'border-border hover:border-primary/40'
+                  }`}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground">卡片形式</Label>
+            <div className="grid grid-cols-2 gap-2">
+              {(
+                [
+                  { id: 'single', label: '单名大卡', sub: '一个名字一页 · 意境卡' },
+                  { id: 'pair', label: '双名对仗', sub: '两个名字一页 · 双子卡' },
+                ] as const
+              ).map((c) => (
+                <button
+                  key={c.id}
+                  onClick={() => set({ cardLayout: c.id })}
+                  className={`rounded-lg border p-2 text-left transition-colors ${
+                    settings.cardLayout === c.id
+                      ? 'border-primary bg-primary/5'
+                      : 'border-border hover:border-primary/40'
+                  }`}
+                >
+                  <div className="text-xs font-medium">{c.label}</div>
+                  <div className="mt-0.5 text-[10px] leading-tight text-muted-foreground">
+                    {c.sub}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="space-y-1">
           <Label className="text-xs text-muted-foreground">图片尺寸</Label>
           <div className="grid grid-cols-2 gap-2">

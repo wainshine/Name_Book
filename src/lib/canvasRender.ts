@@ -180,8 +180,10 @@ export async function renderPageToBlob({
 
   if (page.kind === 'cover') {
     drawCoverPage(ctx, settings, t, scale, w, h)
-  } else {
+  } else if (page.kind === 'content') {
     drawContentPage(ctx, settings, t, scale, w, h, page, totalContentPages)
+  } else {
+    drawNameCardPage(ctx, settings, t, scale, w, h, page, totalContentPages)
   }
 
   return await new Promise<Blob>((resolve, reject) => {
@@ -412,4 +414,215 @@ function drawContentPage(
   ctx.textAlign = 'right'
   ctx.textBaseline = 'alphabetic'
   ctx.fillText(`${page.index} / ${totalContentPages}`, cardX + cardW - 36 * scale, cardY + cardH - 20 * scale)
+}
+
+/* ---------------- 单名卡 / 对仗卡 ---------------- */
+
+/** 画一个名字：姓氏缩小弱化，名字主字放大；超宽时整体等比缩小 */
+function drawName(
+  ctx: CanvasRenderingContext2D,
+  name: string,
+  cx: number,
+  cy: number,
+  t: ThemeDef,
+  givenSize: number,
+  maxWidth: number,
+) {
+  const chars = Array.from(name)
+  // 单字名不按姓氏处理（否则又小又灰）
+  const surCount = chars.length > 1 ? 1 : 0
+  const measure = (gs: number) => {
+    const sur = gs * 0.72
+    const sp = gs * 0.12
+    let total = sp * (chars.length - 1)
+    chars.forEach((c, i) => {
+      ctx.font = `${i < surCount ? 500 : 600} ${i < surCount ? sur : gs}px ${t.nameFont}`
+      total += ctx.measureText(c).width
+    })
+    return total
+  }
+  const total0 = measure(givenSize)
+  const gs = total0 > maxWidth ? (givenSize * maxWidth) / total0 : givenSize
+  const surSize = gs * 0.72
+  const spacing = gs * 0.12
+  const dim = (c: string) => rgba(c.startsWith('#') ? c : '#232323', 0.45)
+  ctx.textBaseline = 'middle'
+  ctx.textAlign = 'left'
+  const widths = chars.map((c, i) => {
+    ctx.font = `${i < surCount ? 500 : 600} ${i < surCount ? surSize : gs}px ${t.nameFont}`
+    return ctx.measureText(c).width
+  })
+  const total = widths.reduce((a, b) => a + b, 0) + spacing * (chars.length - 1)
+  let x = cx - total / 2
+  chars.forEach((c, i) => {
+    ctx.font = `${i < surCount ? 500 : 600} ${i < surCount ? surSize : gs}px ${t.nameFont}`
+    ctx.fillStyle = i < surCount ? dim(t.text) : t.text
+    ctx.fillText(c, x, cy)
+    x += widths[i] + spacing
+  })
+}
+
+/** 计算文本缩放比：带字距排版超过 maxWidth 时等比缩小 */
+function fitRatio(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  size: number,
+  fontFamily: string,
+  spacing: number,
+  maxWidth: number,
+): number {
+  ctx.font = `400 ${size}px ${fontFamily}`
+  const chars = Array.from(text)
+  const total =
+    chars.reduce((a, c) => a + ctx.measureText(c).width, 0) + spacing * (chars.length - 1)
+  return total > maxWidth ? maxWidth / total : 1
+}
+
+/** 装饰分隔符 ✦ */
+function drawOrnament(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  t: ThemeDef,
+  scale: number,
+) {
+  ctx.font = `400 ${36 * scale}px ${SONG}`
+  ctx.fillStyle = t.accent
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText('✦', cx, cy)
+  ctx.strokeStyle = t.divider
+  ctx.lineWidth = 1.5
+  ctx.beginPath()
+  ctx.moveTo(cx - 160 * scale, cy)
+  ctx.lineTo(cx - 60 * scale, cy)
+  ctx.moveTo(cx + 60 * scale, cy)
+  ctx.lineTo(cx + 160 * scale, cy)
+  ctx.stroke()
+}
+
+function drawNameCardPage(
+  ctx: CanvasRenderingContext2D,
+  settings: Settings,
+  t: ThemeDef,
+  scale: number,
+  w: number,
+  h: number,
+  page: PageData,
+  totalContentPages: number,
+) {
+  const isMinimal = settings.theme === 'minimal'
+  const isPair = page.kind === 'pair'
+  const cards = page.cards ?? []
+
+  const cardX = w * 0.07
+  const cardW = w * 0.86
+  const cardH = h * (isPair ? 0.62 : 0.56)
+  const cardY = h / 2 - cardH / 2
+
+  ctx.save()
+  if (!isMinimal) {
+    ctx.shadowColor = 'rgba(0,0,0,0.10)'
+    ctx.shadowBlur = 60 * scale
+    ctx.shadowOffsetY = 18 * scale
+  }
+  roundRect(ctx, cardX, cardY, cardW, cardH, 28 * scale)
+  ctx.fillStyle = rgba(t.cardBg, settings.cardOpacity)
+  ctx.fill()
+  ctx.restore()
+  if (t.cardBorder) {
+    roundRect(ctx, cardX, cardY, cardW, cardH, 28 * scale)
+    ctx.strokeStyle = t.cardBorder
+    ctx.lineWidth = 1
+    ctx.stroke()
+  }
+
+  // 页眉
+  drawSpacedText(
+    ctx,
+    `${settings.headerTitle}（${page.index}）`,
+    w / 2,
+    cardY + 84 * scale,
+    50 * scale,
+    t.titleFont,
+    t.accent,
+    8 * scale,
+    600,
+  )
+
+  if (!isPair) {
+    const c = cards[0]
+    if (!c) return
+    const innerW = cardW - 120 * scale
+    drawName(ctx, c.name, w / 2, cardY + cardH * 0.46, t, 220 * scale, innerW)
+    if (c.meaning) {
+      drawOrnament(ctx, w / 2, cardY + cardH * 0.66, t, scale)
+      const r = fitRatio(ctx, c.meaning, 46 * scale, SONG, 6 * scale, innerW)
+      drawSpacedText(
+        ctx,
+        c.meaning,
+        w / 2,
+        cardY + cardH * 0.78,
+        46 * scale * r,
+        SONG,
+        t.text,
+        6 * scale * r,
+        400,
+      )
+    }
+  } else {
+    const halfH = (cardH - 168 * scale) / 2
+    const top0 = cardY + 140 * scale
+    const innerW = cardW - 160 * scale
+    cards.slice(0, 2).forEach((c, i) => {
+      const hy = top0 + i * halfH
+      drawName(ctx, c.name, w / 2, hy + halfH * 0.36, t, 128 * scale, innerW)
+      if (c.meaning) {
+        const r = fitRatio(ctx, c.meaning, 38 * scale, SONG, 4 * scale, innerW)
+        drawSpacedText(
+          ctx,
+          c.meaning,
+          w / 2,
+          hy + halfH * 0.74,
+          38 * scale * r,
+          SONG,
+          t.text,
+          4 * scale * r,
+          400,
+        )
+      }
+    })
+    if (cards.length > 1) {
+      // 中缝：虚线 + ✦
+      const midY = top0 + halfH
+      if (!isMinimal) {
+        ctx.strokeStyle = t.divider
+        ctx.lineWidth = 2
+        ctx.setLineDash([2, 4])
+        ctx.beginPath()
+        ctx.moveTo(cardX + 80 * scale, midY)
+        ctx.lineTo(w / 2 - 40 * scale, midY)
+        ctx.moveTo(w / 2 + 40 * scale, midY)
+        ctx.lineTo(cardX + cardW - 80 * scale, midY)
+        ctx.stroke()
+        ctx.setLineDash([])
+      }
+      ctx.font = `400 ${32 * scale}px ${SONG}`
+      ctx.fillStyle = t.accent
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillText('✦', w / 2, midY)
+    }
+  }
+
+  // 页脚进度
+  ctx.font = `400 ${26 * scale}px ${SONG}`
+  ctx.fillStyle = rgba(t.text.startsWith('#') ? t.text : '#232323', 0.35)
+  ctx.textAlign = 'right'
+  ctx.textBaseline = 'alphabetic'
+  ctx.fillText(
+    `${page.index} / ${totalContentPages}`,
+    cardX + cardW - 36 * scale,
+    cardY + cardH - 20 * scale,
+  )
 }

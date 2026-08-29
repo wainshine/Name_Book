@@ -4,24 +4,30 @@ import { saveAs } from 'file-saver'
 import { Button } from '@/components/ui/button'
 import { Download, Loader2, Images } from 'lucide-react'
 import ControlPanel from '@/sections/ControlPanel'
-import { parseNames, paginate } from '@/lib/names'
+import { parseNames, paginate, parseCards, paginateCards } from '@/lib/names'
 import { renderPageToBlob } from '@/lib/canvasRender'
 import { DEFAULT_SETTINGS, PAGE_SIZES } from '@/types'
-import type { BgImage, PageData, Settings } from '@/types'
+import type { BgImage, Mode, PageData, Settings } from '@/types'
 
 export default function Home() {
-  const [rawText, setRawText] = useState('')
+  const [mode, setMode] = useState<Mode>('list')
+  const [listText, setListText] = useState('')
+  const [cardText, setCardText] = useState('')
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS)
   const [backgrounds, setBackgrounds] = useState<BgImage[]>([])
   const [exporting, setExporting] = useState(false)
   const [progress, setProgress] = useState('')
 
-  const names = useMemo(() => parseNames(rawText), [rawText])
-  const pages = useMemo<PageData[]>(
-    () => (names.length ? paginate(names, settings.perPage) : []),
-    [names, settings.perPage],
-  )
+  const names = useMemo(() => parseNames(listText), [listText])
+  const cards = useMemo(() => parseCards(cardText), [cardText])
+  const pages = useMemo<PageData[]>(() => {
+    if (mode === 'list') {
+      return names.length ? paginate(names, settings.perPage) : []
+    }
+    return cards.length ? paginateCards(cards, settings.cardLayout === 'single' ? 1 : 2) : []
+  }, [mode, names, cards, settings.perPage, settings.cardLayout])
   const totalContentPages = Math.max(0, pages.length - 1)
+  const itemCount = mode === 'list' ? names.length : cards.length
 
   // 背景分配：封面取第一张勾选「封面」的图；正文在勾选「正文」的图中逐页循环
   // 用 useMemo 保证引用稳定且随 backgrounds 更新（否则 useCallback 闭包会拿到旧值）
@@ -59,7 +65,12 @@ export default function Home() {
 
   const fileName = (i: number) => {
     const p = pages[i]
-    const label = p.kind === 'cover' ? '封面' : `正文第${p.index}页`
+    const label =
+      p.kind === 'cover'
+        ? '封面'
+        : p.kind === 'content'
+          ? `正文第${p.index}页`
+          : `单名卡第${p.index}页`
     return `${String(i + 1).padStart(2, '0')}_${label}.png`
   }
 
@@ -93,7 +104,10 @@ export default function Home() {
         .toISOString()
         .slice(0, 16)
         .replace(/[-:T]/g, '')
-      saveAs(content, `${settings.headerTitle || '小红书图文'}_${stamp}.zip`)
+      saveAs(
+        content,
+        `${settings.headerTitle || '小红书图文'}${mode === 'card' ? '_单名卡' : ''}_${stamp}.zip`,
+      )
       setProgress(
         ok === pages.length
           ? `已导出 ${ok} 张图片 ✓`
@@ -140,9 +154,11 @@ export default function Home() {
         {/* 左侧控制面板 */}
         <aside className="w-[340px] shrink-0 rounded-xl border bg-background p-4">
           <ControlPanel
-            rawText={rawText}
-            onRawText={setRawText}
-            nameCount={names.length}
+            mode={mode}
+            onMode={setMode}
+            rawText={mode === 'list' ? listText : cardText}
+            onRawText={mode === 'list' ? setListText : setCardText}
+            itemCount={itemCount}
             settings={settings}
             onSettings={setSettings}
             backgrounds={backgrounds}
@@ -155,7 +171,11 @@ export default function Home() {
           {pages.length === 0 ? (
             <div className="flex h-[60vh] flex-col items-center justify-center rounded-xl border border-dashed text-muted-foreground">
               <Images className="mb-3 h-10 w-10 opacity-40" />
-              <p className="text-sm">在左侧粘贴名字，这里会实时生成封面 + 正文分页预览</p>
+              <p className="text-sm">
+                {mode === 'list'
+                  ? '在左侧粘贴名字，这里会实时生成封面 + 正文分页预览'
+                  : '在左侧粘贴「名字 + 寓意」，这里会实时生成封面 + 单名卡预览'}
+              </p>
             </div>
           ) : (
             <>

@@ -14,6 +14,12 @@
 - V1.1 起：预览（resolution 0.4）和导出（resolution 1）都调用同一个 `renderPageToBlob()`，只是分辨率不同
 - **改排版只改 canvasRender.ts**；绝不要新增第二套渲染实现
 
+## 其他关键设计
+
+- **持久化**：模式 / 文本 / 设置 / 背景图写入 `localStorage`（key `namebook:v1`，300ms 防抖）；背景图超配额时降级为只存文本设置
+- **预览懒渲染**：PageThumb 用 IntersectionObserver（rootMargin 600px），只渲染进入视口的页
+- **单文件构建**：`vite-plugin-singlefile` 把 dist 内联为单个 HTML，`file://` 双击即用；因此路由必须用 `HashRouter`（BrowserRouter 在 file:// 下不工作）
+
 ## 目录结构
 
 ```

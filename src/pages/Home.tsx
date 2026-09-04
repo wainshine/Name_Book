@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import JSZip from 'jszip'
 import { saveAs } from 'file-saver'
 import { Button } from '@/components/ui/button'
@@ -9,14 +9,66 @@ import { renderPageToBlob } from '@/lib/canvasRender'
 import { DEFAULT_SETTINGS, PAGE_SIZES } from '@/types'
 import type { BgImage, Mode, PageData, Settings } from '@/types'
 
+/* ---- localStorage 持久化：刷新不丢输入与设置 ---- */
+const LS_KEY = 'namebook:v1'
+
+interface Persisted {
+  mode: Mode
+  listText: string
+  cardText: string
+  settings: Settings
+  backgrounds: BgImage[]
+}
+
+function loadPersisted(): Persisted | null {
+  try {
+    const raw = localStorage.getItem(LS_KEY)
+    if (!raw) return null
+    const p = JSON.parse(raw) as Partial<Persisted>
+    return {
+      mode: p.mode === 'card' ? 'card' : 'list',
+      listText: typeof p.listText === 'string' ? p.listText : '',
+      cardText: typeof p.cardText === 'string' ? p.cardText : '',
+      settings: { ...DEFAULT_SETTINGS, ...(p.settings ?? {}) },
+      backgrounds: Array.isArray(p.backgrounds) ? p.backgrounds : [],
+    }
+  } catch {
+    return null
+  }
+}
+
+function savePersisted(p: Persisted) {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(p))
+  } catch {
+    // 背景图 dataURL 超配额时，只存文本与设置
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify({ ...p, backgrounds: [] }))
+    } catch {
+      /* 忽略 */
+    }
+  }
+}
+
 export default function Home() {
-  const [mode, setMode] = useState<Mode>('list')
-  const [listText, setListText] = useState('')
-  const [cardText, setCardText] = useState('')
-  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS)
-  const [backgrounds, setBackgrounds] = useState<BgImage[]>([])
+  const [persisted] = useState(loadPersisted)
+  const [mode, setMode] = useState<Mode>(persisted?.mode ?? 'list')
+  const [listText, setListText] = useState(persisted?.listText ?? '')
+  const [cardText, setCardText] = useState(persisted?.cardText ?? '')
+  const [settings, setSettings] = useState<Settings>(persisted?.settings ?? DEFAULT_SETTINGS)
+  const [backgrounds, setBackgrounds] = useState<BgImage[]>(persisted?.backgrounds ?? [])
   const [exporting, setExporting] = useState(false)
   const [progress, setProgress] = useState('')
+
+  // 变更即写入（300ms 防抖，避免拖动滑杆时频繁序列化）
+  const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => {
+    clearTimeout(saveTimer.current)
+    saveTimer.current = setTimeout(() => {
+      savePersisted({ mode, listText, cardText, settings, backgrounds })
+    }, 300)
+    return () => clearTimeout(saveTimer.current)
+  }, [mode, listText, cardText, settings, backgrounds])
 
   const names = useMemo(() => parseNames(listText), [listText])
   const cards = useMemo(() => parseCards(cardText), [cardText])
@@ -227,8 +279,22 @@ function PageThumb({
   onDownload: () => void
 }) {
   const [src, setSrc] = useState<string | null>(null)
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const [visible, setVisible] = useState(false)
+
+  // 懒渲染：只渲染进入视口（含预加载边距）的页，大名单时避免全量重渲
+  useEffect(() => {
+    if (!wrapRef.current) return
+    const io = new IntersectionObserver(
+      (es) => es[0].isIntersecting && setVisible(true),
+      { rootMargin: '600px' },
+    )
+    io.observe(wrapRef.current)
+    return () => io.disconnect()
+  }, [])
 
   useEffect(() => {
+    if (!visible) return
     let stale = false
     let objUrl: string | undefined
     const timer = setTimeout(async () => {
@@ -252,11 +318,12 @@ function PageThumb({
       clearTimeout(timer)
       if (objUrl) URL.revokeObjectURL(objUrl)
     }
-  }, [page, settings, bgUrl, totalContentPages])
+  }, [visible, page, settings, bgUrl, totalContentPages])
 
   return (
     <div className="group">
       <div
+        ref={wrapRef}
         className="relative w-full overflow-hidden rounded-lg border bg-white shadow-sm"
         style={{ aspectRatio: `${designW}/${designH}` }}
       >

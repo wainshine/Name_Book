@@ -69,6 +69,7 @@ npm run test    # vitest（lib/names.ts 单测）
 
 ## 版本与发布
 
-- 版本号三处同步：`package.json`、README 头部、git tag（vX.Y.Z）
-- 每次发版更新 `CHANGELOG.md`
-- 用户自己执行 git 提交与打标签，Agent 不代提交
+- **版本唯一源**：`package.json` 的 `version`；副本 `package-lock.json` 同步，README 只写指针（不硬编码版本号）
+- 发版时更新 `CHANGELOG.md`，由业主打 annotated tag `vX.Y.Z`；Agent 不代打 tag
+- 提交授权：默认由业主提交；W1 规范化整改批次按治理提示词授权 Agent 提交（作者 `yiAgent <yiAgent@local>`，body 末两行 `AI-Harness: DSH` / `AI-Model: deepseek-flash`），授权仅限本批
+- 治理规范：治理仓 `yiAgent` 的 `docs/03-版本与发布.md`（本机只读），版本格式/唯一源/tag 规则以其为准

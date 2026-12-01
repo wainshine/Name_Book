@@ -2,6 +2,21 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/) 惯例，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.3.0] - 2026-09-04
+
+### 新增
+
+- 新增 `AGENTS.md` 交接文档与 `CHANGELOG.md` 版本历史，并删除已并入其中的 `info.md`（82ddedb；影响：接手者与发布记录；验证：人工审阅）
+- 新增 vitest 单测 `src/lib/names.test.ts`（12 例，覆盖 parseNames/paginate/splitColumns/parseCards/paginateCards）与 `npm run test` 脚本（82ddedb；影响：纯函数回归可自动验证；验证：`npm run test`）
+- 新增「刷新不丢数据」：模式 / 文本 / 设置 / 背景图写入 `localStorage`（key `namebook:v1`，300ms 防抖；超配额时降级只存文本与设置）（740efda；影响：刷新后不丢输入；验证：浏览器刷新后回读）
+- 新增预览懒渲染：PageThumb 用 IntersectionObserver（rootMargin 600px）只渲染进入视口的页（740efda；影响：大名单预览性能；验证：浏览器滚动抽看）
+- 新增单文件构建：`vite-plugin-singlefile` 把产物内联为单个 HTML，配合 HashRouter 支持 `file://` 双击使用（740efda；影响：离线使用方式；验证：`npm run build` 后双击 `dist/index.html`）
+
+### 变更
+
+- README 主题名更新为「经典复刻 / 雅致留白 / 墨韵黑金」，版本历史改为指向 CHANGELOG，并补「不想用命令行」离线用法与单名卡截图（82ddedb、740efda；影响：文档读者）
+- 前端路由由 BrowserRouter 改为 HashRouter，以适配 `file://` 单文件产物（740efda；影响：构建产物可直接双击打开；验证：`npm run build` 后双击 `dist/index.html`）
+
 ## [1.2.0] - 2026-08-29
 
 ### 新增

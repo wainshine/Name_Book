@@ -1,6 +1,6 @@
 # 名册图片生成器（Name Book）
 
-> 当前版本：**V1.2.0**
+> 版本：见 [package.json](package.json)（唯一源）
 
 粘贴一批名字，自动分页排版，套用背景图，一键导出为图片压缩包 —— 专为小红书图文发布设计。
 
@@ -80,6 +80,12 @@ npm run dev
 3. 选择「单名大卡」或「双名对仗」，其余设置与名单模式共用
 4. 导出 ZIP，文件名自动带 `_单名卡` 后缀
 
+## 相关文档
+
+- [AGENTS.md](AGENTS.md)：架构原则、开发命令、环境坑、测试策略
+- [HANDOVER.md](HANDOVER.md)：当前状态、待办、验证命令、已知缺口
+- [CHANGELOG.md](CHANGELOG.md)：版本变更历史（版本号唯一源为 `package.json`）
+
 ## 技术栈
 
 - React 19 + TypeScript + Vite 7
@@ -108,6 +114,18 @@ npm run preview   预览构建结果
 npm run lint      代码检查
 npm run test      运行单元测试（vitest）
 ```
+
+提交前门禁：`scripts/check.sh`（依次跑 test / tsc / lint，失败即非 0）。
+
+## 已知限制
+
+以下为设计取舍，不是 bug；完整原因与规避方式见 [AGENTS.md](AGENTS.md)「已知限制（非 bug）」：
+
+- 寓意超长时整体等比缩小，不换行（Canvas 单排文字的设计取舍）
+- 拼音不自动生成（多音字易错），需要时在寓意行手输
+- 预览有 250ms 防抖，快速输入时预览略延迟属正常
+- 楷体/宋体依赖系统字体（Kaiti SC / Songti SC），Windows 上 fallback 到 KaiTi / SimSun
+- Canvas 渲染暂无自动化测试，需人工浏览器验证（填入示例 → 看预览 → 导出 ZIP → 解压抽查）
 
 ## 版本历史
 

@@ -1,7 +1,7 @@
 # 名册图片生成器（Name_Book）交接文档（HANDOVER）
 
 > 文档ID：`NB-HO-001`｜状态：生效｜归属：主会话｜生效：`2026-12-01`
-> 更新：`2026-12-01 23:55`｜更新者：W1 规范化整改会话（DSH）｜session_type：主会话（W1 规范化整改）
+> 更新：`2026-12-01 23:41`｜更新者：W1 规范化整改会话（DSH）｜session_type：主会话（W1 规范化整改）
 > session-id：`dsh-namebook-w1-r01`｜goal：完成 W1 规范化整改（补 HANDOVER、统一版本口径 1.3.0、出审计回执）并使治理侧 audit/handover/drift 全绿
 > audit_round：`1`｜audit_baseline：`740efda / reports/audits/Name_Book-2026-12-01.md`
 > 关联：[README](./README.md)、[AGENTS](./AGENTS.md)、[CHANGELOG](./CHANGELOG.md)、[本轮回执](./audit/r01/AUDIT-RECEIPT.md)
@@ -12,7 +12,7 @@
 | 项 | 值 |
 |---|---|
 | 当前版本 | `v1.3.0`（唯一源：`package.json`；副本 `package-lock.json` 已同步） |
-| Git 分支 / HEAD | `main` / `740efda`（整改前审计基线；本轮整改提交见 [回执](./audit/r01/AUDIT-RECEIPT.md)） |
+| Git 分支 / HEAD | `main` / `fa3785c`（首版回执提交；本轮整改提交 `7f3210e`，最后一条回执收口提交见 [回执](./audit/r01/AUDIT-RECEIPT.md)） |
 | 未提交改动 | 无（本轮交付提交后 `git status --porcelain` 为空） |
 | 版本域 | 产品版本（纯前端工具，无部署链路） |
 | 最近一次验证 | `scripts/check.sh`、`npm run build`、治理侧 audit/handover/drift/testgate/secrets → 全通过（2026-12-01，见 §4） |
@@ -31,6 +31,7 @@
 1. W1 规范化整改：新建 `HANDOVER.md`、`scripts/check.sh`，版本对齐 `1.3.0`（`package.json` + 锁文件），README 版本改指针并补文档地图/已知限制，CHANGELOG 补 `[1.3.0]`，`.gitignore` 补 `.env` 规则（2026-12-01）。
 2. 首轮审计 3 条 P2 整改完成并出回执 `audit/r01/AUDIT-RECEIPT.md`（2026-12-01）。
 3. 本地门禁与构建实跑全绿：`npm run test` 12/12、`npx tsc -b`、`npm run lint`、`npm run build`（2026-12-01）。
+4. 回执收口：首版回执 `fa3785c` 后刷新本文件状态，与回执一起作为本轮最后一条提交（2026-12-01）。
 
 ## 2. 待办
 

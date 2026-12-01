@@ -2,7 +2,7 @@
 
 > 回执ID：`RCPT-Name_Book-20261201-01`｜对应报告：`reports/audits/Name_Book-2026-12-01.md`（报告ID `AUDIT-Name_Book-2026-12-01-r01`）
 > 审计轮次：`r01`｜整改执行：W1 规范化整改会话（DSH，项目侧）｜回执提交：`2026-12-01`｜复验状态：待复验
-> 整改基线：`740efda`（`reports/audits/Name_Book-2026-12-01.md`）｜整改提交 HEAD：`7f3210e`｜当前 HEAD：`7f3210e`（本回执为最后一条提交，HEAD 随后前进一条）
+> 整改基线：`740efda`（`reports/audits/Name_Book-2026-12-01.md`）｜整改提交 HEAD：`7f3210e`｜当前 HEAD：`fa3785c`（首版回执提交；本回执收口更新后为最后一条提交，HEAD 随后前进一条）
 > 事实来源：`git log -1 --format=%H 740efda` = `740efda3191d73b78de44d693371c1e851721791`；整改提交 `7f3210e36547d1b58daaa4fdb63783fedaf3e769`
 
 ## 1. 整改总览
@@ -23,7 +23,7 @@
 |---|---|---|---|---|---|---|---|
 | `P2-D1-01` | P2 | 按模板新建 `HANDOVER.md`：五段齐全 + `session_type`/`goal`/`audit_round=1`/`audit_baseline`/`known_gaps` 字段；决策与坑收编 AGENTS 真实坑 | `HANDOVER.md` | `7f3210e` | `cd ../yiAgent && export GOV_ROOT=/Users/wainshine/Workman && python3 scripts/check_handover.py --projects Name_Book` | 不合格 0；`✅ Name_Book`；exit 0 | 已闭环 |
 | `P2-D8-01` | P2 | 版本对齐 1.2.0→1.3.0：`package.json` + 锁文件同步；README 版本改指针；CHANGELOG 补 `[1.3.0]`（只写已发生两提交）；不移动 tag | `package.json`; `package-lock.json`; `README.md`; `CHANGELOG.md` | `7f3210e` | `node -p "require('./package.json').version"`；`git tag --points-at HEAD`；`git tag --points-at 740efda` | `1.3.0`；锁文件第 3/9 行同为 `1.3.0`；README 第 3 行为指针；HEAD 无 tag、`v1.3.0` 仍指向 `740efda` | 已闭环 |
-| `P2-D10-01` | P2 | 新建本回执并作为本批最后一条提交 | `audit/r01/AUDIT-RECEIPT.md` | 本回执提交（见 `git log -1 --format=%H -- audit/r01/AUDIT-RECEIPT.md`） | `git log -1 --format=%H -- audit/r01/AUDIT-RECEIPT.md` 与 `git rev-parse HEAD` 比对；`git status --porcelain` 为空 | 交付物为本文件；提交后两命令输出一致（治理侧复验时执行） | 已闭环（待复验） |
+| `P2-D10-01` | P2 | 新建本回执并作为本批最后一条提交 | `audit/r01/AUDIT-RECEIPT.md` | 本回执提交（见 `git log -1 --format=%H -- audit/r01/AUDIT-RECEIPT.md`） | `git log -1 --format=%H -- audit/r01/AUDIT-RECEIPT.md` 与 `git rev-parse HEAD` 比对；`git status --porcelain` 为空 | 首版回执 `fa3785c` 已提交；本回执收口更新后为最后一条提交，提交后两命令输出一致（治理侧复验时执行） | 已闭环（待复验） |
 
 ## 3. 逐条证据
 

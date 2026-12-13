@@ -59,7 +59,7 @@
 
 > 采集自检时工作区有未跟踪的本回执目录，故 `dirty=true`；`audit_projects` 的 P3 工作区项按“已跟踪文件未提交”计，故为 0。定稿提交后 `dirty=false`（见 §6）。
 
-**证据组织**：本回执为单文件自服务回执，命令与输出直接内联（回执模板 §3 口径；治理台账 `reports/audits/INDEX.md` 明确“完整证据在项目仓回执”）。`audit/<轮次>/evidence/` 属于 L2 审计报告的轮次目录（治理仓 `/Users/wainshine/Workman/yiAgent/docs/appendix/05-审计规范-附录.md` A4.3），**本仓不建 evidence 目录**，避免几十个证据文件随仓膨胀。
+**证据组织**：本回执为单文件自服务回执，命令与输出直接内联（回执模板 §3 口径；治理台账 `reports/audits/INDEX.md` 明确“完整证据在项目仓回执”）。`audit/{轮次}/evidence/` 属于 L2 审计报告的轮次目录（治理仓 `/Users/wainshine/Workman/yiAgent/docs/appendix/05-审计规范-附录.md` A4.3），**本仓不建 evidence 目录**，避免几十个证据文件随仓膨胀。
 
 ### `P2-D6-01`（registry 登记上游后缺 `CONTRACTS.md`，API-01/API-02）
 

@@ -57,7 +57,7 @@
 | W1-D04 | 不移动既有 tag `v1.3.0`（指向 `740efda`） | 已发布 tag 不可移动（VER-14）；版本源对齐后保持 tag 不动 | r01 回执 §5 |
 | review-1213-D01 | registry 登记上下游后按 API-01 补**指针式** `CONTRACTS.md`；不升 B 档、不改 registry | `docs/01` §2.1：C 档有上下游登记必须补契约（可指针式）；`tier/docs_grade` 变更属结构性变更，须业主/REQ，本仓不自行改 | `CONTRACTS.md`、回执 §2 |
 | review-1213-D02 | 契约只写"文档级人工粘贴名单"，不虚增机器契约/schema/消费方测试 | 本仓无程序化读取 `name_nlp`，无真实机器接口；虚写即文档宣称与产物不一致（GOV-L0-6） | `CONTRACTS.md` §0 |
-| review-1213-D03 | L1 自服务回执为**单文件**，命令与输出内联；不建 `audit/<轮次>/evidence/` | 批次口径「完整证据在项目仓回执」（`reports/audits/INDEX.md`）+ 回执模板 §3 内联；`evidence/` 仅属 L2 审计报告轮次目录（docs/appendix 05 A4.3），自建会让回执变成几十个文件的资产库存 | 回执 §3「证据组织」 |
+| review-1213-D03 | L1 自服务回执为**单文件**，命令与输出内联；不建 `audit/{轮次}/evidence/` | 批次口径「完整证据在项目仓回执」（`reports/audits/INDEX.md`）+ 回执模板 §3 内联；`evidence/` 仅属 L2 审计报告轮次目录（docs/appendix 05 A4.3），自建会让回执变成几十个文件的资产库存 | 回执 §3「证据组织」 |
 
 ### 3.2 坑（隐性知识，最重要）
 

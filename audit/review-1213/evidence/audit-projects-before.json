@@ -1,0 +1,314 @@
+{
+  "script": "audit_projects.py",
+  "version": "1.0.0",
+  "generated_at": "2026-12-13T21:52:30",
+  "root": "/Users/wainshine/Workman",
+  "mode": "projects",
+  "registry": "/Users/wainshine/Workman/yiAgent/registry/projects.yaml",
+  "registry_loaded": true,
+  "registry_warnings": [],
+  "readonly": "被审仓只读（不修改任何项目文件）；报告写本仓 reports/，--no-write 可跳过",
+  "checks_def": {
+    "readme": {
+      "rule": "DOC-03",
+      "label": "README.md"
+    },
+    "agents": {
+      "rule": "DOC-01",
+      "label": "AGENTS.md"
+    },
+    "handover": {
+      "rule": "DOC-04",
+      "label": "HANDOVER.md"
+    },
+    "changelog": {
+      "rule": "DOC-05",
+      "label": "CHANGELOG.md"
+    },
+    "docs_dir": {
+      "rule": "DOC-06",
+      "label": "docs/ 目录"
+    },
+    "docs_map": {
+      "rule": "DOC-07",
+      "label": "docs 文档地图"
+    },
+    "gitignore": {
+      "rule": "GIT-01",
+      "label": ".gitignore"
+    },
+    "tests": {
+      "rule": "TST-01",
+      "label": "tests/"
+    },
+    "ci": {
+      "rule": "TST-14",
+      "label": "CI/门禁配置"
+    },
+    "version": {
+      "rule": "VER-01",
+      "label": "版本唯一源"
+    },
+    "contracts": {
+      "rule": "API-01",
+      "label": "CONTRACTS.md"
+    },
+    "decisions": {
+      "rule": "DOC-02",
+      "label": "DECISIONS.md"
+    },
+    "requests": {
+      "rule": "API-10",
+      "label": "docs/requests/"
+    },
+    "release": {
+      "rule": "REL-01",
+      "label": "RELEASE.md"
+    },
+    "docs_head": {
+      "rule": "DOC-08",
+      "label": "文档头 META-02"
+    },
+    "project_md": {
+      "rule": "DOC-10",
+      "label": "project.md 规格"
+    },
+    "requirements": {
+      "rule": "DOC-06",
+      "label": "docs/requirements/"
+    },
+    "audit_dir": {
+      "rule": "AUD-15",
+      "label": "audit/ 或 docs/audit/"
+    }
+  },
+  "tier_defs": {
+    "A1": [
+      "readme",
+      "agents",
+      "project_md",
+      "handover",
+      "changelog",
+      "contracts",
+      "docs_dir",
+      "docs_map",
+      "requirements",
+      "audit_dir",
+      "decisions"
+    ],
+    "A0": [
+      "readme",
+      "agents",
+      "project_md",
+      "decisions",
+      "handover",
+      "changelog",
+      "contracts",
+      "docs_dir",
+      "docs_map"
+    ],
+    "B": [
+      "readme",
+      "agents",
+      "handover",
+      "changelog",
+      "contracts",
+      "docs_dir",
+      "docs_map"
+    ],
+    "B-lite": [
+      "readme",
+      "agents",
+      "handover",
+      "changelog",
+      "contracts"
+    ],
+    "C": [
+      "readme",
+      "handover"
+    ]
+  },
+  "summary": {
+    "projects": 1,
+    "git_repos": 1,
+    "issue_by_severity": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 1,
+      "P3": 0
+    },
+    "issue_total": 1,
+    "achieved_tier": {
+      "C": 1
+    },
+    "tier_ok": 1,
+    "tier_bad": 0,
+    "issue_by_check": {
+      "contracts": 1
+    },
+    "top_missing": {
+      "无 README": [],
+      "无 AGENTS": [],
+      "无 HANDOVER": [],
+      "无 CHANGELOG": [],
+      "无 .gitignore": []
+    }
+  },
+  "projects": [
+    {
+      "name": "Name_Book",
+      "path": "/Users/wainshine/Workman/Name_Book",
+      "tier": "T3",
+      "cluster": "萌名（人名）",
+      "achieved_tier": "C",
+      "expected_doc_tier": "C",
+      "tier_ok": true,
+      "checks": {
+        "readme": {
+          "status": "pass",
+          "detail": "README.md（4.9KB）",
+          "rule": "DOC-03",
+          "label": "README.md"
+        },
+        "agents": {
+          "status": "pass",
+          "detail": "AGENTS.md",
+          "rule": "DOC-01",
+          "label": "AGENTS.md"
+        },
+        "handover": {
+          "status": "pass",
+          "detail": "HANDOVER.md",
+          "rule": "DOC-04",
+          "label": "HANDOVER.md"
+        },
+        "changelog": {
+          "status": "pass",
+          "detail": "CHANGELOG.md",
+          "rule": "DOC-05",
+          "label": "CHANGELOG.md"
+        },
+        "project_md": {
+          "status": "warn",
+          "detail": "缺少 project.md 规格（A 档）（A 档专属，当前期望档 C 不适用）",
+          "rule": "DOC-10",
+          "label": "project.md 规格"
+        },
+        "audit_dir": {
+          "status": "pass",
+          "detail": "audit",
+          "rule": "AUD-15",
+          "label": "audit/ 或 docs/audit/"
+        },
+        "docs_dir": {
+          "status": "warn",
+          "detail": "docs/ 目录（C 档不要求）",
+          "rule": "DOC-06",
+          "label": "docs/ 目录"
+        },
+        "docs_map": {
+          "status": "skip",
+          "detail": "无 docs/ 目录，文档地图无从谈起",
+          "rule": "DOC-07",
+          "label": "docs 文档地图"
+        },
+        "requirements": {
+          "status": "warn",
+          "detail": "缺少 docs/requirements/ 需求条目目录（T0/A1）（A1 档专属，当前期望档 C 不适用）",
+          "rule": "DOC-06",
+          "label": "docs/requirements/"
+        },
+        "gitignore": {
+          "status": "pass",
+          "detail": ".gitignore（31 行）",
+          "rule": "GIT-01",
+          "label": ".gitignore"
+        },
+        "tests": {
+          "status": "pass",
+          "detail": "结构化测试目录/用例：src/lib/names.test.ts, scripts/check.sh",
+          "rule": "TST-01",
+          "label": "tests/"
+        },
+        "ci": {
+          "status": "pass",
+          "detail": "scripts/check.sh、scripts/check.sh、package.json: scripts.test",
+          "rule": "TST-14",
+          "label": "CI/门禁配置"
+        },
+        "version": {
+          "status": "pass",
+          "detail": "唯一源 package.json=1.3.0",
+          "rule": "VER-01",
+          "label": "版本唯一源"
+        },
+        "contracts": {
+          "status": "fail",
+          "detail": "缺少 CONTRACTS.md（根或 docs/；无契约也要写“当前无对外契约+依据”）",
+          "rule": "API-01",
+          "label": "CONTRACTS.md"
+        },
+        "decisions": {
+          "status": "warn",
+          "detail": "缺少 DECISIONS.md 关键决策记录（A 档，可指针式）（A 档专属，当前期望档 C 不适用）",
+          "rule": "DOC-02",
+          "label": "DECISIONS.md"
+        },
+        "requests": {
+          "status": "warn",
+          "detail": "有跨仓上下游但缺 docs/requests/ 工单目录（API-10）",
+          "rule": "API-10",
+          "label": "docs/requests/"
+        },
+        "release": {
+          "status": "warn",
+          "detail": "缺少 RELEASE.md（根或 docs/）",
+          "rule": "REL-01",
+          "label": "RELEASE.md"
+        },
+        "docs_head": {
+          "status": "skip",
+          "detail": "无 docs/*.md 可检查",
+          "rule": "DOC-08",
+          "label": "文档头 META-02"
+        }
+      },
+      "issues": [
+        {
+          "check": "contracts",
+          "rule": "API-01",
+          "severity": "P2",
+          "detail": "缺少 CONTRACTS.md（根或 docs/；无契约也要写“当前无对外契约+依据”）"
+        }
+      ],
+      "git": {
+        "is_git": true,
+        "branch": "main",
+        "head": "a0042a9",
+        "dirty_files": 0,
+        "untracked_files": 2,
+        "untracked_large": [],
+        "untracked_truncated": false,
+        "tracked_files": 94,
+        "git_size": 10034872,
+        "worktree_size": null,
+        "errors": []
+      },
+      "version_sources": [
+        {
+          "source": "package.json",
+          "version": "1.3.0"
+        }
+      ],
+      "docs_head": {
+        "total": 0,
+        "compliant": 0,
+        "offenders": [],
+        "note": "项目仓跳过"
+      },
+      "secret_files": [],
+      "secret_status": {},
+      "entries_count": 26
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+check_test_gate 1.0.0｜项目 1｜外围豁免 0｜缺门禁/失败 0
+  ✅ Name_Book: bash scripts/check.sh（来源 scripts/check.sh；未执行，--run 可验证）

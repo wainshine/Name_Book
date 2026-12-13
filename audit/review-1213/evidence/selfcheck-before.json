@@ -1,0 +1,40 @@
+{
+  "project": "Name_Book",
+  "repo": "/Users/wainshine/Workman/Name_Book",
+  "head": "a0042a9",
+  "dirty": true,
+  "generated_at": "2026-12-13 21:52",
+  "checks": [
+    {
+      "gate": "audit_projects",
+      "exit": 0,
+      "summary": "issues=1 P0=0 P1=0 P2=1",
+      "cmd": "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3 /Users/wainshine/Workman/yiAgent/scripts/audit_projects.py --root /Users/wainshine/Workman --projects Name_Book --no-write --skip-size --fail-on p1 --json-out /var/folders/gs/zxfyjv995yz1ms8b64ybxxjr0000gn/T/yiagent-selfcheck-k622i088/audit.json --md-out /var/folders/gs/zxfyjv995yz1ms8b64ybxxjr0000gn/T/yiagent-selfcheck-k622i088/audit.md"
+    },
+    {
+      "gate": "check_handover",
+      "exit": 0,
+      "summary": "  ✅ Name_Book",
+      "cmd": "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3 /Users/wainshine/Workman/yiAgent/scripts/check_handover.py --root /Users/wainshine/Workman --projects Name_Book"
+    },
+    {
+      "gate": "check_drift",
+      "exit": 1,
+      "summary": "❌ 发现 1 项文档漂移（请按 docs/06-文档漂移治理.md 整改）",
+      "cmd": "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3 /Users/wainshine/Workman/yiAgent/scripts/check_drift.py --root /Users/wainshine/Workman --projects Name_Book"
+    },
+    {
+      "gate": "check_secrets",
+      "exit": 0,
+      "summary": "check_secrets: 0 项风险",
+      "cmd": "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3 /Users/wainshine/Workman/yiAgent/scripts/check_secrets.py --path /Users/wainshine/Workman/Name_Book --fail-on high --quiet"
+    },
+    {
+      "gate": "check_test_gate",
+      "exit": 0,
+      "summary": "  ✅ Name_Book: bash scripts/check.sh（来源 scripts/check.sh；未执行，--run 可验证）",
+      "cmd": "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3 /Users/wainshine/Workman/yiAgent/scripts/check_test_gate.py --root /Users/wainshine/Workman --projects Name_Book"
+    }
+  ],
+  "result": "FAIL"
+}

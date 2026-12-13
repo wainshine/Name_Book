@@ -12,7 +12,7 @@
 | 项 | 值 |
 |---|---|
 | 当前版本 | `1.3.0`（唯一源：`package.json`；副本 `package-lock.json` 已同步；本轮治理整改不升版） |
-| Git 分支 / HEAD | `main` / 整改提交 `fb53c6c`（回执与收口提交紧随其后，见 [回执](./audit/review-1213/AUDIT-RECEIPT.md)）；最终 HEAD 以 `git rev-parse HEAD` 为准 |
+| Git 分支 / HEAD | `main` / 整改提交 `fb53c6c`、回执提交 `142a4ba`（末次修正见 `git log`，详见 [回执](./audit/review-1213/AUDIT-RECEIPT.md)）；最终 HEAD 以 `git rev-parse HEAD` 为准 |
 | 未提交改动 | 无（本轮交付提交后 `git status --porcelain` 为空） |
 | 版本域 | 产品版本（纯前端工具，无部署链路） |
 | 最近一次验证 | `scripts/check.sh`、`npm run build`、治理 `project_selfcheck`/audit/handover/drift/secrets/test-gate → 全通过（2026-12-13，见 §4） |
@@ -31,7 +31,7 @@
 1. review-1213 自审：`project_selfcheck.py --project Name_Book` 报 FAIL——`audit_projects` 1 项 P2、`check_drift` 1 项，均为缺 `CONTRACTS.md`（registry 已于 2026-12-13 登记 `name_nlp` 上游）；人工核对另发现 HANDOVER 状态漂移（HEAD/验证日期/r02 已 PASS 仍列待办/known_gaps 宣称无 CONTRACTS）、README/AGENTS 未同步（2026-12-13）。
 2. review-1213 自修：新增指针式 `CONTRACTS.md`（七项 + 无机器契约声明）；README/AGENTS 补指针与批次提交授权；CHANGELOG 补「未发布」条目；刷新本文件（2026-12-13）。
 3. review-1213 自验：`project_selfcheck` PASS（P0/P1/P2=0、drift 0、handover ✅、secrets 0、test-gate ✅）；`scripts/check.sh` 12/12、`npm run build` exit 0（2026-12-13）。
-4. review-1213 回执：`audit/review-1213/AUDIT-RECEIPT.md`（本批最后一条提交；自审不替代 L2；历史 `audit/r01` 不覆盖）。
+4. review-1213 回执：`audit/review-1213/AUDIT-RECEIPT.md`（回执提交 `142a4ba`；自审不替代 L2；历史 `audit/r01` 不覆盖）。
 5. 历史整改收口：W1 规范化整改 + 首轮回执 `audit/r01/AUDIT-RECEIPT.md`（2026-12-01），治理侧 W1 复验 **PASS**（2026-12-02，见 `registry/projects.yaml` 本仓 `note` 与 `docs/machines/workman.md`）。
 
 ## 2. 待办

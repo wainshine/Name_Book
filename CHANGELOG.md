@@ -2,6 +2,14 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/) 惯例，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [未发布]
+
+### 文档与治理
+
+- 新增 `CONTRACTS.md`（指针式）：登记 `name_nlp` 上游（文档级人工粘贴名单，无机器契约）与不变量/失败模式，满足 API-01/API-02；对应 review-1213 自审整改（2026-12-13；影响：跨仓关系与失败语义有唯一书写处；验证：`check_drift.py --projects Name_Book` 漂移 0）
+- README/AGENTS 补 `CONTRACTS.md` 指针与 review-1213 批次提交授权说明；HANDOVER 刷新状态/验证结果/审计轮次（2026-12-13；影响：接手者按当前事实开工；验证：`check_handover.py --projects Name_Book` ✅）
+- 新增自服务审计回执 `audit/review-1213/AUDIT-RECEIPT.md`（2026-12-13；影响：本轮问题与证据可复核；验证：回执 §3 命令复跑）
+
 ## [1.3.0] - 2026-09-04
 
 ### 新增

@@ -84,6 +84,7 @@ npm run dev
 
 - [AGENTS.md](AGENTS.md)：架构原则、开发命令、环境坑、测试策略
 - [HANDOVER.md](HANDOVER.md)：当前状态、待办、验证命令、已知缺口
+- [CONTRACTS.md](CONTRACTS.md)：对外契约（上下游、不变量、失败模式；本仓无机器契约，指针式）
 - [CHANGELOG.md](CHANGELOG.md)：版本变更历史（版本号唯一源为 `package.json`）
 
 ## 技术栈
@@ -134,4 +135,3 @@ npm run test      运行单元测试（vitest）
 ## 许可证
 
 [Apache License 2.0](LICENSE)
-

@@ -19,6 +19,7 @@
 - **持久化**：模式 / 文本 / 设置 / 背景图写入 `localStorage`（key `namebook:v1`，300ms 防抖）；背景图超配额时降级为只存文本设置
 - **预览懒渲染**：PageThumb 用 IntersectionObserver（rootMargin 600px），只渲染进入视口的页
 - **单文件构建**：`vite-plugin-singlefile` 把 dist 内联为单个 HTML，`file://` 双击即用；因此路由必须用 `HashRouter`（BrowserRouter 在 file:// 下不工作）
+- **对外契约**：`CONTRACTS.md`（指针式）——上游 `name_nlp` 是文档级人工粘贴名单，无机器契约；改程序化读取须走跨仓工单
 
 ## 目录结构
 
@@ -71,5 +72,5 @@ npm run test    # vitest（lib/names.ts 单测）
 
 - **版本唯一源**：`package.json` 的 `version`；副本 `package-lock.json` 同步，README 只写指针（不硬编码版本号）
 - 发版时更新 `CHANGELOG.md`，由业主打 annotated tag `vX.Y.Z`；Agent 不代打 tag
-- 提交授权：默认由业主提交；W1 规范化整改批次按治理提示词授权 Agent 提交（作者 `yiAgent <yiAgent@local>`，body 末两行 `AI-Harness: DSH` / `AI-Model: deepseek-flash`），授权仅限本批
+- 提交授权：默认由业主提交；W1 规范化整改批次、review-1213 存量治理自服务批次按治理提示词授权 Agent 提交（作者 `yiAgent <yiAgent@local>`，body 末两行 `AI-Harness: DSH` / `AI-Model: deepseek-flash`），授权仅限对应批次；不 push
 - 治理规范：治理仓 `yiAgent` 的 `docs/03-版本与发布.md`（本机只读），版本格式/唯一源/tag 规则以其为准

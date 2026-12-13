@@ -1,6 +1,6 @@
 # 名册图片生成器（Name_Book）交接文档（HANDOVER）
 
-> 文档ID：`NB-HO-001`｜状态：生效｜归属：主会话｜生效：`2026-12-01`｜更新：`2026-12-13 22:20`
+> 文档ID：`NB-HO-001`｜状态：生效｜归属：主会话｜生效：`2026-12-01`｜更新：`2026-12-13 21:55`
 > 更新者：review-1213 存量治理自服务会话（DSH）｜session_type：主会话（自审 → 自修 → 自验）
 > session-id：`dsh-namebook-review-1213`｜goal：按 yiAgent 规范完成 review-1213 自审、整改缺 CONTRACTS/交接漂移并出自服务回执，治理只读门禁全绿
 > audit_round：`review-1213`｜audit_baseline：`a0042a9 / audit/review-1213/AUDIT-RECEIPT.md`
@@ -111,8 +111,8 @@ python3 scripts/check_secrets.py --path /Users/wainshine/Workman/Name_Book --fai
 | Lint | `npm run lint` | exit 0 | 2026-12-13 通过 |
 | 本地门禁 | `scripts/check.sh` | exit 0 | 2026-12-13 通过 |
 | 构建 | `npm run build` | exit 0；`dist/index.html` 约 493 kB | 2026-12-13 通过 |
-| 治理自检 | `project_selfcheck.py --project Name_Book --json` | `result: PASS`；P0/P1/P2=0；drift 0；handover ✅；secrets 0 | 2026-12-13 PASS（整改提交前有 3 个未提交文件，P3 工作区项随提交清零） |
-| 仓体检 | `audit_projects.py --projects Name_Book --no-write --skip-size --fail-on none` | 问题 0 项，实达 C（现有文档达 B-lite） | 2026-12-13 通过（提交后复跑） |
+| 治理自检 | `project_selfcheck.py --project Name_Book --json` | `result: PASS`；P0/P1/P2=0；drift 0；handover ✅；secrets 0 | 2026-12-13 PASS（整改提交 `fb53c6c` 上复跑；证据目录未跟踪时 `dirty=true`，回执提交后工作区 clean） |
+| 仓体检 | `audit_projects.py --projects Name_Book --no-write --skip-size --fail-on none` | 问题 0 项，P0/P1/P2/P3=0；现有文档达 B-lite（registry 期望 C，`tier_ok=true`） | 2026-12-13 通过（整改提交 `fb53c6c` 上复跑） |
 | 交接检查 | `check_handover.py --projects Name_Book` | exit 0，不合格 0，无 ❌ | 2026-12-13 通过 |
 | 文档漂移 | `check_drift.py --projects Name_Book` | exit 0，漂移 0 | 2026-12-13 通过 |
 | 测试门禁 | `check_test_gate.py --projects Name_Book` | ✅（`--run` 可实跑） | 2026-12-13 通过 |

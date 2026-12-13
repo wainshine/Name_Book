@@ -174,7 +174,7 @@
 - **未提交改动**：本回执、`audit/review-1213/evidence/` 与末次复核修正为同批提交；末尾提交后 `git status --porcelain` 为空（见 §6 验收抽查）。
 - **环境差异**：验证环境为本机 macOS + Node `v24.15.0` + npm `11.12.1`；未在干净 clone 上执行 `npm ci` 复现（D5 未覆盖，HANDOVER §3.3 已登记）。
 - **治理仓路径差异**：提示词给出的 `/Users/wainshine/newAI/yiAgent` 在本机不存在；实际治理仓为 `/Users/wainshine/Workman/yiAgent`（`machine_profile.py` 输出）。本轮未改/未提交/未 push 治理仓任何文件。
-- **范围外发现**：D3 代码质量、D9 资源性能未做独立审计；依赖供应链/漏洞（`npm audit`）未审计；`check_secrets` 跳过 12 个二进制/超大/非文本文件（扫描 94 个文本文件），`image/` 图片内容级审查未做。
+- **范围外发现**：D3 代码质量、D9 资源性能未做独立审计；依赖供应链/漏洞（`npm audit`）未审计；`check_secrets` 为文本扫描，跳过二进制/超大/非文本文件（§3 自检快照时 94 个文本文件/12 个跳过；回执与证据入库后为 103 个文本文件/11 个跳过，均 0 风险），`image/` 图片内容级审查未做。
 - **版本与 tag**：本轮为文档/治理整改，不升版本（仍 `1.3.0`，唯一源 `package.json`），不移动既有 tag `v1.3.0`（仍指向 `740efda`），不新打 tag。
 - **隐私**：本轮改动不含凭据/密钥/真实个人信息；`check_secrets.py --path /Users/wainshine/Workman/Name_Book --fail-on none` 0 风险；新增 `CONTRACTS.md` 样例均为虚构占位名。
 - **自审属性**：本回执为 L1 自审 + 自修 + 自验，不是独立 L2；不得据此宣布验收通过或发版放行。

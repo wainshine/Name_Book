@@ -1,6 +1,6 @@
 # 名册图片生成器（Name_Book）交接文档（HANDOVER）
 
-> 文档ID：`NB-HO-001`｜状态：生效｜归属：主会话｜生效：`2026-12-01`｜更新：`2026-12-13 21:55`
+> 文档ID：`NB-HO-001`｜状态：生效｜归属：主会话｜生效：`2026-12-01`｜更新：`2026-12-13 22:02`
 > 更新者：review-1213 存量治理自服务会话（DSH）｜session_type：主会话（自审 → 自修 → 自验）
 > session-id：`dsh-namebook-review-1213`｜goal：按 yiAgent 规范完成 review-1213 自审、整改缺 CONTRACTS/交接漂移并出自服务回执，治理只读门禁全绿
 > audit_round：`review-1213`｜audit_baseline：`a0042a9 / audit/review-1213/AUDIT-RECEIPT.md`

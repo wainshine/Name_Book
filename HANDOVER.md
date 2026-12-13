@@ -57,6 +57,7 @@
 | W1-D04 | 不移动既有 tag `v1.3.0`（指向 `740efda`） | 已发布 tag 不可移动（VER-14）；版本源对齐后保持 tag 不动 | r01 回执 §5 |
 | review-1213-D01 | registry 登记上下游后按 API-01 补**指针式** `CONTRACTS.md`；不升 B 档、不改 registry | `docs/01` §2.1：C 档有上下游登记必须补契约（可指针式）；`tier/docs_grade` 变更属结构性变更，须业主/REQ，本仓不自行改 | `CONTRACTS.md`、回执 §2 |
 | review-1213-D02 | 契约只写"文档级人工粘贴名单"，不虚增机器契约/schema/消费方测试 | 本仓无程序化读取 `name_nlp`，无真实机器接口；虚写即文档宣称与产物不一致（GOV-L0-6） | `CONTRACTS.md` §0 |
+| review-1213-D03 | L1 自服务回执为**单文件**，命令与输出内联；不建 `audit/<轮次>/evidence/` | 批次口径「完整证据在项目仓回执」（`reports/audits/INDEX.md`）+ 回执模板 §3 内联；`evidence/` 仅属 L2 审计报告轮次目录（docs/appendix 05 A4.3），自建会让回执变成几十个文件的资产库存 | 回执 §3「证据组织」 |
 
 ### 3.2 坑（隐性知识，最重要）
 
@@ -80,7 +81,7 @@
 4. **可复现/供应链未覆盖**：未执行干净 clone 的 `npm ci`；`npm audit`/依赖漏洞未审计（需联网）。
 5. **契约仅文档级**：`name_nlp → Name_Book` 是人工粘贴名单的文档级关系，无机器契约与消费方契约测试；若改为程序化读取上游产物，须走 API-05 工单流程。
 6. **C 档豁免项**：无 `docs/` 文档地图、`project.md`、`DECISIONS.md`、`RELEASE.md`、`docs/requirements/`、`docs/requests/`（当前无跨仓变更）；`audit/` 仅有 r01 历史与 review-1213 回执。`CONTRACTS.md` 已按 API-01 补齐，不再属豁免项。
-7. **二进制/图片内容未做隐私扫描**：`check_secrets.py` 为文本扫描，2026-12-13 扫描 103 个文本文件、跳过 11 个二进制/超大/非文本文件（整改自检快照时为 94/12；差异来自回执与证据入库），`image/` 图片内容级审查未做。
+7. **二进制/图片内容未做隐私扫描**：`check_secrets.py` 为文本扫描，2026-12-13 定稿复核扫描 87 个文本文件、跳过 11 个二进制/超大/非文本文件（0 风险），`image/` 图片内容级审查未做。
 
 ## 4. 验证命令
 
@@ -116,7 +117,7 @@ python3 scripts/check_secrets.py --path /Users/wainshine/Workman/Name_Book --fai
 | 交接检查 | `check_handover.py --projects Name_Book` | exit 0，不合格 0，无 ❌ | 2026-12-13 通过 |
 | 文档漂移 | `check_drift.py --projects Name_Book` | exit 0，漂移 0 | 2026-12-13 通过 |
 | 测试门禁 | `check_test_gate.py --projects Name_Book` | ✅（`--run` 可实跑） | 2026-12-13 通过 |
-| 隐私扫描 | `check_secrets.py --path /Users/wainshine/Workman/Name_Book --fail-on none` | 0 风险 | 2026-12-13 通过（103 个文本文件，跳过 11 个二进制） |
+| 隐私扫描 | `check_secrets.py --path /Users/wainshine/Workman/Name_Book --fail-on none` | 0 风险 | 2026-12-13 通过（87 个文本文件，跳过 11 个二进制） |
 
 ## 5. 下一步第一个动作
 

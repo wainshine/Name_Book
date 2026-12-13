@@ -1,4 +1,0 @@
-audit_projects 1.0.0｜根目录 /Users/wainshine/Workman｜项目 1 个｜registry 30 条
-完成：1 个项目｜问题 0 项（P0=0 P1=0 P2=0 P3=0）
-JSON: /Users/wainshine/Workman/Name_Book/audit/review-1213/evidence/audit-projects-after.json
-MD  : None

@@ -1,6 +1,0 @@
-check_drift 1.1.0｜根目录: /Users/wainshine/Workman｜项目 1 个｜漂移 1 项
-
-Name_Book（/Users/wainshine/Workman/Name_Book）
-  - [contracts] CONTRACTS.md — T0/T1 或有上下游的仓必须有 CONTRACTS.md（API-01）
-
-❌ 发现 1 项文档漂移（请按 docs/06-文档漂移治理.md 整改）

@@ -2,8 +2,8 @@
 
 > 回执ID：`RCPT-Name_Book-20261213-01`｜对应报告ID：`none`（业务仓自服务回执；本轮无治理审计报告，自审不替代 L2）
 > 审计轮次：`review-1213`｜整改执行：review-1213 存量治理自服务会话（DSH，项目侧）｜回执提交：`2026-12-13`｜复验状态：待复验（自审结论，不替代独立复验）
-> 整改基线：`a0042a9`（本轮自检前 HEAD）｜整改提交：`fb53c6c`｜收口提交（证据采集与交接修正）：`9d790b8`｜回执提交：`142a4ba`｜末次修正提交：见 `git log -1 --format=%h`（本回执末次更新）｜当前 HEAD 以 `git rev-parse HEAD` 为准
-> 自检：`cd ../yiAgent && python3 scripts/project_selfcheck.py --project Name_Book --json` → `result: PASS`（输出摘要见 §3；原始输出见 `audit/review-1213/evidence/selfcheck-{before,after}.json`）
+> 整改基线：`a0042a9`（本轮自检前 HEAD）｜整改提交：`fb53c6c`｜收口提交（交接修正）：`9d790b8`｜回执初版：`142a4ba`｜定稿：见 `git log -1 --format=%h -- audit/review-1213/AUDIT-RECEIPT.md`｜当前 HEAD 以 `git rev-parse HEAD` 为准
+> 自检：`cd ../yiAgent && python3 scripts/project_selfcheck.py --project Name_Book --json` → `result: PASS`（输出摘要见 §3；证据为本回执内联命令与输出，单文件回执不设 `evidence/` 目录）
 > 环境注记：任务提示词给出的治理仓路径 `/Users/wainshine/newAI/yiAgent` 在本机**不存在**；`python3 scripts/machine_profile.py` 输出 `machine=workman / root=/Users/wainshine/Workman / repo=/Users/wainshine/Workman/yiAgent`，本轮按实际路径只读调用治理脚本，未改治理仓任何文件。
 
 ## 1. 整改总览
@@ -57,28 +57,16 @@
 退出码：0
 ```
 
-> `selfcheck-after.json` 的 `dirty=true` 仅因未跟踪的本回执证据目录（`audit/review-1213/`）；`audit_projects` 的 P3 工作区项按“已跟踪文件未提交”计，故为 0。回执提交后工作区为 clean（见 §6）。
+> 采集自检时工作区有未跟踪的本回执目录，故 `dirty=true`；`audit_projects` 的 P3 工作区项按“已跟踪文件未提交”计，故为 0。定稿提交后 `dirty=false`（见 §6）。
 
-**证据快照（sha256，2026-12-13 保存）**：
-
-| 文件 | sha256 |
-|---|---|
-| `evidence/selfcheck-before.json` | `c82f25c4416cba6c1267bdcb984c1d1517e7d055add8f2eed1d293c219f6872d` |
-| `evidence/selfcheck-after.json` | `7308cbe9d1f0f7cde9920cac07609cbad2ba18291506a183f6de7f3d1b763da7` |
-| `evidence/audit-projects-before.json` | `44cde128b75f9974a63cbfb55fa29100af5d116fc36eee800e72d5c111322c46` |
-| `evidence/audit-projects-after.json` | `202cdf00609ec712cf4e5cea754bc8b95b1ad80a347df485008b6e7f0338aef7` |
-| `evidence/drift-before.txt` / `drift-after.txt` | `fb7f54ca9abc27281f1c18aca2b648f40ed909b5cf67a9795be169da0423528c` / `07b49bd79246ca899acf27b460cbe54ebf4d2b11a62ccc6a4cfb790604bb8b1a` |
-| `evidence/handover-before.txt` / `handover-after.txt` | `a5281d26cafb626b1c434a20dabd881ad2acd33feb2cc55c32c058af050f394f` / `a5281d26cafb626b1c434a20dabd881ad2acd33feb2cc55c32c058af050f394f` |
-| `evidence/secrets-before.txt` / `secrets-after.txt` | `2e8611022de52ae1be1fe17d18d85db591b71745e5063aa7fbdd222cc0494798` / `e3e4f2f0fde255dc78df09bff2a77c4eaa62594e303b66a3209c89bb189661a5` |
-| `evidence/test-gate-after.txt` | `bd17a7235aa7cac46d90eef4269f486bbed63cf6efc61c1f4ba009a352e00bb4` |
-| `evidence/check-sh-output.txt` / `build-output.txt` | `e1e369d036c7276506b23c19c35c1b0776d37977729c1e5b6cbadbc88619a91b` / `864e5040b2897b03ea23242a8aeb229ff0df17f8e42f86e2eb5d08c96d260df5` |
+**证据组织**：本回执为单文件自服务回执，命令与输出直接内联（回执模板 §3 口径；治理台账 `reports/audits/INDEX.md` 明确“完整证据在项目仓回执”）。`audit/<轮次>/evidence/` 属于 L2 审计报告的轮次目录（治理仓 `/Users/wainshine/Workman/yiAgent/docs/appendix/05-审计规范-附录.md` A4.3），**本仓不建 evidence 目录**，避免几十个证据文件随仓膨胀。
 
 ### `P2-D6-01`（registry 登记上游后缺 `CONTRACTS.md`，API-01/API-02）
 
-- **原问题与证据**：
-  - `evidence/selfcheck-before.json`：`result: FAIL`（head `a0042a9`），`audit_projects` 退出码 0 但 `issues=1 P0=0 P1=0 P2=1`，`check_drift` 退出码 1。
-  - `evidence/audit-projects-before.json`：`issue_by_check={"contracts":1}`，明细 `{"check":"contracts","rule":"API-01","severity":"P2","detail":"缺少 CONTRACTS.md（根或 docs/；无契约也要写“当前无对外契约+依据”）"}`。
-  - `evidence/drift-before.txt`：`[contracts] CONTRACTS.md — T0/T1 或有上下游的仓必须有 CONTRACTS.md（API-01）`，`退出码 1`。
+- **原问题与证据**（2026-12-13 21:52 整改前自检输出摘录）：
+  - `project_selfcheck`：`result: FAIL`（head `a0042a9`），`audit_projects` 退出码 0 但 `issues=1 P0=0 P1=0 P2=1`，`check_drift` 退出码 1。
+  - `audit_projects` 明细：`issue_by_check={"contracts":1}`；`{"check":"contracts","rule":"API-01","severity":"P2","detail":"缺少 CONTRACTS.md（根或 docs/；无契约也要写“当前无对外契约+依据”）"}`。
+  - `check_drift` 输出：`[contracts] CONTRACTS.md — T0/T1 或有上下游的仓必须有 CONTRACTS.md（API-01）`；退出码 1。
   - 事实依据：`registry/projects.yaml` 本仓条目 `upstream: [name_nlp]`（2026-12-13 业主订正，`registry/projects.yaml:522`）；治理 `docs/01-文档体系.md` §2.1：C 档有上下游登记按 API-01 必须有 `CONTRACTS.md`（可指针式）。
 - **整改后证据**：
 
@@ -171,10 +159,10 @@
 
 ## 5. 残留风险与说明
 
-- **未提交改动**：本回执、`audit/review-1213/evidence/` 与末次复核修正为同批提交；末尾提交后 `git status --porcelain` 为空（见 §6 验收抽查）。
+- **未提交改动**：本回执（单文件）与定稿修正为同批提交；末尾提交后 `git status --porcelain` 为空（见 §6 验收抽查）。
 - **环境差异**：验证环境为本机 macOS + Node `v24.15.0` + npm `11.12.1`；未在干净 clone 上执行 `npm ci` 复现（D5 未覆盖，HANDOVER §3.3 已登记）。
 - **治理仓路径差异**：提示词给出的 `/Users/wainshine/newAI/yiAgent` 在本机不存在；实际治理仓为 `/Users/wainshine/Workman/yiAgent`（`machine_profile.py` 输出）。本轮未改/未提交/未 push 治理仓任何文件。
-- **范围外发现**：D3 代码质量、D9 资源性能未做独立审计；依赖供应链/漏洞（`npm audit`）未审计；`check_secrets` 为文本扫描，跳过二进制/超大/非文本文件（§3 自检快照时 94 个文本文件/12 个跳过；回执与证据入库后为 103 个文本文件/11 个跳过，均 0 风险），`image/` 图片内容级审查未做。
+- **范围外发现**：D3 代码质量、D9 资源性能未做独立审计；依赖供应链/漏洞（`npm audit`）未审计；`check_secrets` 为文本扫描，跳过二进制/超大/非文本文件（2026-12-13 定稿复核：87 个文本文件、跳过 11 个，0 风险），`image/` 图片内容级审查未做。
 - **版本与 tag**：本轮为文档/治理整改，不升版本（仍 `1.3.0`，唯一源 `package.json`），不移动既有 tag `v1.3.0`（仍指向 `740efda`），不新打 tag。
 - **隐私**：本轮改动不含凭据/密钥/真实个人信息；`check_secrets.py --path /Users/wainshine/Workman/Name_Book --fail-on none` 0 风险；新增 `CONTRACTS.md` 样例均为虚构占位名。
 - **自审属性**：本回执为 L1 自审 + 自修 + 自验，不是独立 L2；不得据此宣布验收通过或发版放行。
@@ -186,9 +174,9 @@
 | 抽查 `P2-D6-01` | `cd ../yiAgent && python3 scripts/check_drift.py --projects Name_Book`；`python3 scripts/audit_projects.py --projects Name_Book --no-write --skip-size --fail-on none` | 待复验（自审：漂移 0、问题 0） |
 | 抽查 `P2-D10-01` | `python3 scripts/check_handover.py --projects Name_Book`；`grep -n "audit_round\|r02" HANDOVER.md` | 待复验（自审：不合格 0；无 r02 待办） |
 | 抽查 `P3-D1-01` | `grep -n "CONTRACTS" README.md AGENTS.md`；`grep -n "review-1213" AGENTS.md CHANGELOG.md` | 待复验（自审：均命中） |
-| 复现证据有效性 | 第 3 节命令可独立运行；证据文件 sha256 与 §3 表一致 | 待复验（自审：命令均实跑；快照已留 `evidence/`） |
+| 复现证据有效性 | 第 3 节命令可独立运行，内联输出与复跑一致 | 待复验（自审：命令均实跑；单文件回执不设 evidence 目录） |
 | 是否引入新问题 | `python3 scripts/audit_projects.py --projects Name_Book --no-write --skip-size --fail-on none` | 待复验（自审：问题 0 项，P0/P1/P2/P3=0） |
-| 工作区收口 | `git status --porcelain`；`git log -1 --format=%H -- audit/review-1213/AUDIT-RECEIPT.md` 与 `git rev-parse HEAD` 比对 | 待复验（自审：回执提交 `142a4ba`；末次修正提交后工作区 clean，复核时执行并比对） |
+| 工作区收口 | `git status --porcelain`；`git log -1 --format=%H -- audit/review-1213/AUDIT-RECEIPT.md` 与 `git rev-parse HEAD` 比对 | 待复验（自审：回执初版 `142a4ba`；定稿提交后工作区 clean，复核时执行并比对） |
 
 - 复验人：独立 L2/治理侧只读抽检（本轮无牵头会话）｜复验日期：待定｜结论：自审通过，待独立复验；未经复验不得宣布验收通过。
 - 签字：本回执不代签；验收结论以治理侧按需复核记录为准。
